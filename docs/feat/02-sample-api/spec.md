@@ -33,11 +33,12 @@ F1 to F4 are `CROSS_TENANT_ACCESS`, F5 to F7 are `ROLE_VIOLATION` and F8 is `UND
 - `answer-key.json` lists the flaw number, code, route and roles involved.
 - Constructor dependencies use explicit `@Inject()`, so the sample does not depend on emitted type metadata.
 - The server listens on `127.0.0.1` only. The port comes from `PORT` and defaults to `3000`.
+- `SAMPLE_MODE` is required, so nobody starts the vulnerable mode by accident.
 - The README warns that the API is vulnerable on purpose and must not be deployed.
 
 ## Acceptance criteria
 
-- [ ] Plain HTTP tests, written without askada, prove F1 to F7 in `vulnerable` mode
-- [ ] The same tests prove that F1 to F7 are absent in `fixed` mode
-- [ ] Allowed access works in both modes on every declared route
-- [ ] The answer key matches the table above
+- [x] Plain HTTP tests, written without askada, prove F1 to F7 in `vulnerable` mode
+- [x] The same tests prove that F1 to F7 are absent in `fixed` mode
+- [x] Allowed access works in both modes on every declared route
+- [x] The answer key matches the table above

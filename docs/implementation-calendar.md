@@ -10,7 +10,7 @@ The start time is the earliest moment a task may begin. A task also needs its de
 | --- | --- | --- | --- |
 | 10:50 | 00 Publish these documents and the license | `docs/00-project-docs` | done |
 | 11:30 | [01 Foundation](feat/01-foundation/subtasks.md) | `feat/01-foundation` | done |
-| 13:00 | [02 Sample API](feat/02-sample-api/subtasks.md) | `feat/02-sample-api` | todo |
+| 13:00 | [02 Sample API](feat/02-sample-api/subtasks.md) | `feat/02-sample-api` | done |
 | 15:30 | [03 Rules and setup files](feat/03-rules-and-setup/subtasks.md) | `feat/03-rules-and-setup` | todo |
 | 17:00 | [04 Route discovery](feat/04-route-discovery/subtasks.md) | `feat/04-route-discovery` | todo |
 | 18:30 | [05 Test engine](feat/05-test-engine/subtasks.md) | `feat/05-test-engine` | todo |
