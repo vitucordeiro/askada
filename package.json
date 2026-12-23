@@ -1,0 +1,40 @@
+{
+  "name": "askada",
+  "version": "0.0.0",
+  "description": "Access control tests for multi-tenant APIs",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vitucordeiro/askada.git"
+  },
+  "type": "module",
+  "bin": {
+    "askada": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "workspaces": [
+    "examples/*"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "build": "rm -rf dist && tsc --project tsconfig.build.json",
+    "lint": "biome check --error-on-warnings",
+    "test": "vitest run",
+    "verify": "npm run lint && npm run typecheck && npm run build && npm test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/node": "^22.20.8",
+    "ts-morph": "^29.1.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "commander": "^15.1.0"
+  }
+}
