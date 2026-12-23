@@ -14,7 +14,7 @@ When a path cannot be resolved, return the route as `unresolved`. Missing a rout
 
 ## Known limits
 
-`@All`, API versioning, `RouterModule` prefixes and routes inherited from a base controller are not resolved. The first three are reported as warnings when they are seen. The README lists all of them.
+`@All`, API versioning, `RouterModule` prefixes and routes inherited from a base controller are not resolved. The first three are reported as warnings when they are seen, and so are `@Head`, `@Options`, `@Search`, `@Sse` and `@RequestMapping`. The README lists all of them.
 
 ## Rejected
 
