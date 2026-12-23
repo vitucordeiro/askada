@@ -6,7 +6,7 @@ export type Route = { method: Method; path: string; key: string }
 export const ROUTE_FORMAT = `expected ${METHODS.join(", ")}, one space and a path that starts with /`
 
 const ROUTE_TEXT = /^(\S+) (\/\S*)$/
-const PARAMETER_NAME = /:[\p{ID_Start}$_][\p{ID_Continue}$]*/gu
+const PARAMETER_NAME = /:([\p{ID_Start}$_][\p{ID_Continue}$]*)/gu
 
 export function createRoute(method: Method, path: string, prefix = ""): Route {
   const normalized = normalizePath(`${prefix}/${path}`)
@@ -24,6 +24,14 @@ export function parseRoute(text: string): Route | undefined {
 
 export function normalizePath(path: string): string {
   return `/${path.split("/").filter(Boolean).join("/")}`
+}
+
+export function readParameterNames(path: string): string[] {
+  return [...path.matchAll(PARAMETER_NAME)].map(([, name = ""]) => name)
+}
+
+export function replaceParameters(path: string, replace: (name: string) => string): string {
+  return path.replace(PARAMETER_NAME, (_, name: string) => replace(name))
 }
 
 function isMethod(value: string | undefined): value is Method {
