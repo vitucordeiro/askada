@@ -9,6 +9,7 @@ import { HealthController } from "./health/health.controller.ts"
 import { InvoicesController } from "./invoices/invoices.controller.ts"
 import { InvoicesService } from "./invoices/invoices.service.ts"
 import { SAMPLE_MODE, type SampleMode } from "./mode.ts"
+import { ReportsController } from "./reports/reports.controller.ts"
 
 @Module({})
 class AppModule {}
@@ -16,7 +17,13 @@ class AppModule {}
 export function createAppModule(mode: SampleMode): DynamicModule {
   return {
     module: AppModule,
-    controllers: [HealthController, AuthController, InvoicesController, CustomersController],
+    controllers: [
+      HealthController,
+      AuthController,
+      InvoicesController,
+      CustomersController,
+      ReportsController,
+    ],
     providers: [
       { provide: SAMPLE_MODE, useValue: mode },
       { provide: APP_GUARD, useClass: AuthGuard },
