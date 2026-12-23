@@ -13,9 +13,9 @@ Covers sections 3 and 4 of the [general spec](../../context/spec.md).
 
 ## Acceptance criteria
 
-- [ ] The rules file in the general spec loads as written
-- [ ] Unknown field, unknown role, duplicate route, repeated role and invalid method are rejected with the right line
-- [ ] Two routes that differ only in parameter names are duplicates
-- [ ] `http://localhost.example.com` and `http://127.0.0.1.example.com` are refused
-- [ ] A host passed as allowed is accepted, and only that host
-- [ ] A setup without a default export, or with a missing function, explains what is missing
+- [x] The rules file in the general spec loads as written
+- [x] Unknown field, unknown role, duplicate route, repeated role and invalid method are rejected with the right line
+- [x] Two routes that differ only in parameter names are duplicates
+- [x] `http://localhost.example.com` and `http://127.0.0.1.example.com` are refused
+- [x] A host passed as allowed is accepted, and only that host
+- [x] A setup without a default export, or with a missing function, explains what is missing
