@@ -1,12 +1,13 @@
 import {
   type CanActivate,
   type ExecutionContext,
+  ForbiddenException,
   Inject,
   Injectable,
   UnauthorizedException,
 } from "@nestjs/common"
 import { Reflector } from "@nestjs/core"
-import { Public } from "./access.decorators.ts"
+import { Allow, Public } from "./access.decorators.ts"
 import { SessionsService } from "./sessions.service.ts"
 import type { User } from "./users.ts"
 
@@ -35,6 +36,9 @@ export class AuthGuard implements CanActivate {
 
     if (user === undefined) {
       throw new UnauthorizedException()
+    }
+    if (this.reflector.get(Allow, context.getHandler())?.includes(user.role) === false) {
+      throw new ForbiddenException()
     }
     request.user = user
     return true
