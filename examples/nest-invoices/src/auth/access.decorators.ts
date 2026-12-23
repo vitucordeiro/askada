@@ -7,6 +7,8 @@ export const Public = Reflector.createDecorator<void, true>({ transform: () => t
 
 export const Allow = Reflector.createDecorator<Role[]>()
 
+export const AllowWhenVulnerable = Reflector.createDecorator<Role[]>()
+
 export const CurrentUser = createParamDecorator(
   (_data: unknown, context: ExecutionContext) =>
     context.switchToHttp().getRequest<AuthenticatedRequest>().user,

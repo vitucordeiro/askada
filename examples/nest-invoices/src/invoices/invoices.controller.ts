@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post } from "@nestjs/common"
-import { Allow, CurrentUser } from "../auth/access.decorators.ts"
+import { Allow, AllowWhenVulnerable, CurrentUser } from "../auth/access.decorators.ts"
 import type { User } from "../auth/users.ts"
 import { readAmount, readFields, readText } from "../input.ts"
 import { InvoicesService } from "./invoices.service.ts"
@@ -32,6 +32,7 @@ export class InvoicesController {
 
   @Post()
   @Allow(["admin", "editor"])
+  @AllowWhenVulnerable(["viewer"])
   create(@CurrentUser() user: User, @Body() body: unknown) {
     const fields = readFields(body)
     return this.invoices.create(user.tenant, {

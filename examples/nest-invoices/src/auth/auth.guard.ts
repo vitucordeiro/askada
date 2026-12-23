@@ -7,9 +7,10 @@ import {
   UnauthorizedException,
 } from "@nestjs/common"
 import { Reflector } from "@nestjs/core"
-import { Allow, Public } from "./access.decorators.ts"
+import { SAMPLE_MODE, type SampleMode } from "../mode.ts"
+import { Allow, AllowWhenVulnerable, Public } from "./access.decorators.ts"
 import { SessionsService } from "./sessions.service.ts"
-import type { User } from "./users.ts"
+import type { Role, User } from "./users.ts"
 
 export type AuthenticatedRequest = { headers: { authorization?: string }; user?: User }
 
@@ -17,13 +18,16 @@ export type AuthenticatedRequest = { headers: { authorization?: string }; user?:
 export class AuthGuard implements CanActivate {
   private readonly reflector: Reflector
   private readonly sessions: SessionsService
+  private readonly mode: SampleMode
 
   constructor(
     @Inject(Reflector) reflector: Reflector,
     @Inject(SessionsService) sessions: SessionsService,
+    @Inject(SAMPLE_MODE) mode: SampleMode,
   ) {
     this.reflector = reflector
     this.sessions = sessions
+    this.mode = mode
   }
 
   canActivate(context: ExecutionContext): boolean {
@@ -37,10 +41,21 @@ export class AuthGuard implements CanActivate {
     if (user === undefined) {
       throw new UnauthorizedException()
     }
-    if (this.reflector.get(Allow, context.getHandler())?.includes(user.role) === false) {
+    if (!this.isAllowed(user.role, context)) {
       throw new ForbiddenException()
     }
     request.user = user
     return true
+  }
+
+  private isAllowed(role: Role, context: ExecutionContext): boolean {
+    const allowed = this.reflector.get(Allow, context.getHandler())
+    const planted = this.reflector.get(AllowWhenVulnerable, context.getHandler())
+
+    return (
+      allowed === undefined ||
+      allowed.includes(role) ||
+      (this.mode === "vulnerable" && planted?.includes(role) === true)
+    )
   }
 }

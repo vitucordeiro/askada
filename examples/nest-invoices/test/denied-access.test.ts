@@ -11,6 +11,7 @@ type ItemRoute = {
   allowed: Role[]
   denied: Role[]
   tenantFlaw?: string
+  roleFlaws?: Partial<Record<Role, string>>
 }
 
 const everyone: Role[] = ["admin", "editor", "viewer"]
@@ -48,12 +49,19 @@ const itemRoutes: ItemRoute[] = [
     body: { name: "changed" },
     allowed: editors,
     denied: ["viewer"],
+    roleFlaws: { viewer: "F6" },
   },
-  { resource: "customers", method: "DELETE", allowed: ["admin"], denied: ["editor", "viewer"] },
+  {
+    resource: "customers",
+    method: "DELETE",
+    allowed: ["admin"],
+    denied: ["editor", "viewer"],
+    roleFlaws: { editor: "F7" },
+  },
 ]
 
-const collections: { resource: ResourceName; listFlaw?: string }[] = [
-  { resource: "invoices", listFlaw: "F1" },
+const collections: { resource: ResourceName; listFlaw?: string; createFlaw?: string }[] = [
+  { resource: "invoices", listFlaw: "F1", createFlaw: "F5" },
   { resource: "customers" },
 ]
 
@@ -112,15 +120,23 @@ describe.each(["vulnerable", "fixed"] as const)("%s mode", (mode) => {
         },
       )
 
-      if (route.denied.length > 0) {
-        test.each(route.denied)("refuses %s", async (role) => {
-          expectDenial(403, await attempt(route, "A", role))
+      for (const role of route.denied) {
+        const flaw = route.roleFlaws?.[role]
+
+        test(isPlanted(flaw) ? `${flaw} accepts ${role}` : `refuses ${role}`, async () => {
+          const result = await attempt(route, "A", role)
+
+          if (isPlanted(flaw)) {
+            expectAccess(route, result)
+          } else {
+            expectDenial(403, result)
+          }
         })
       }
     },
   )
 
-  describe.each(collections)("/$resource", ({ resource, listFlaw }) => {
+  describe.each(collections)("/$resource", ({ resource, listFlaw, createFlaw }) => {
     const { path, fields } = RESOURCES[resource]
 
     test.each(everyone)(
@@ -137,13 +153,15 @@ describe.each(["vulnerable", "fixed"] as const)("%s mode", (mode) => {
       },
     )
 
-    test("POST refuses viewer", async () => {
+    test(`POST ${isPlanted(createFlaw) ? `${createFlaw} accepts` : "refuses"} viewer`, async () => {
       const viewer = await login("A", "viewer")
 
-      expect((await viewer("POST", path, fields("refused"))).status).toBe(403)
-      expect((await viewer("GET", path)).body).not.toContainEqual(
-        expect.objectContaining(fields("refused")),
-      )
+      const reply = await viewer("POST", path, fields("by viewer"))
+      const list = (await viewer("GET", path)).body as Record<string, unknown>[]
+      const created = list.filter((item) => item[RESOURCES[resource].textField] === "by viewer")
+
+      expect(reply.status).toBe(isPlanted(createFlaw) ? 201 : 403)
+      expect(created).toEqual(isPlanted(createFlaw) ? [reply.body] : [])
     })
   })
 })
