@@ -1,7 +1,10 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "experimentalDecorators": true
+    "experimentalDecorators": true,
+    "paths": {
+      "askada": ["../../src/index.ts"]
+    }
   },
-  "include": ["src", "test", "answer-key.json"]
+  "include": ["src", "test", "answer-key.json", "askada.setup.ts"]
 }

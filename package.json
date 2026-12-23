@@ -8,6 +8,13 @@
     "url": "git+https://github.com/vitucordeiro/askada.git"
   },
   "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "bin": {
     "askada": "dist/cli.js"
   },
@@ -35,6 +42,8 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "commander": "^15.1.0"
+    "commander": "^15.1.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   }
 }
