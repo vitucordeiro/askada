@@ -1,0 +1,30 @@
+[
+  {
+    "flaw": "F1",
+    "code": "CROSS_TENANT_ACCESS",
+    "route": "GET /invoices",
+    "roles": ["admin", "editor", "viewer"]
+  },
+  {
+    "flaw": "F2",
+    "code": "CROSS_TENANT_ACCESS",
+    "route": "GET /invoices/:id",
+    "roles": ["admin", "editor", "viewer"]
+  },
+  {
+    "flaw": "F3",
+    "code": "CROSS_TENANT_ACCESS",
+    "route": "PATCH /invoices/:id",
+    "roles": ["admin", "editor"]
+  },
+  {
+    "flaw": "F4",
+    "code": "CROSS_TENANT_ACCESS",
+    "route": "DELETE /invoices/:id",
+    "roles": ["admin"]
+  },
+  { "flaw": "F5", "code": "ROLE_VIOLATION", "route": "POST /invoices", "roles": ["viewer"] },
+  { "flaw": "F6", "code": "ROLE_VIOLATION", "route": "PATCH /customers/:id", "roles": ["viewer"] },
+  { "flaw": "F7", "code": "ROLE_VIOLATION", "route": "DELETE /customers/:id", "roles": ["editor"] },
+  { "flaw": "F8", "code": "UNDECLARED_ROUTE", "route": "GET /reports/export", "roles": [] }
+]

@@ -112,7 +112,7 @@ Run askada only against systems you own or are authorized to test. Tests create,
 
 ## Roadmap
 
-- [ ] Sample API with planted access control flaws
+- [x] [Sample API](examples/nest-invoices/README.md) with planted access control flaws
 - [ ] `test` for cross-tenant and role violations
 - [ ] `init` with rules and setup files
 - [ ] `diff` for undeclared routes
