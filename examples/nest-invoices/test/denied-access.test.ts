@@ -3,102 +3,147 @@ import type { Role } from "../src/auth/users.ts"
 import { useApi } from "./support/api.ts"
 import { createItem, RESOURCES, type ResourceName } from "./support/resources.ts"
 
-type Request = {
+type ItemRoute = {
   resource: ResourceName
   method: string
   suffix?: string
   body?: Record<string, unknown>
-  allowed: Role
+  allowed: Role[]
   denied: Role[]
+  tenantFlaw?: string
 }
 
-const requests: Request[] = [
-  { resource: "invoices", method: "GET", allowed: "viewer", denied: [] },
-  { resource: "invoices", method: "GET", suffix: "/summary", allowed: "viewer", denied: [] },
+const everyone: Role[] = ["admin", "editor", "viewer"]
+const editors: Role[] = ["admin", "editor"]
+
+const itemRoutes: ItemRoute[] = [
+  { resource: "invoices", method: "GET", allowed: everyone, denied: [], tenantFlaw: "F2" },
+  { resource: "invoices", method: "GET", suffix: "/summary", allowed: everyone, denied: [] },
   {
     resource: "invoices",
     method: "PATCH",
     body: { description: "changed" },
-    allowed: "editor",
+    allowed: editors,
     denied: ["viewer"],
+    tenantFlaw: "F3",
   },
   {
     resource: "invoices",
     method: "POST",
     suffix: "/pay",
-    allowed: "admin",
+    allowed: ["admin"],
     denied: ["editor", "viewer"],
   },
-  { resource: "invoices", method: "DELETE", allowed: "admin", denied: ["editor", "viewer"] },
-  { resource: "customers", method: "GET", allowed: "viewer", denied: [] },
+  {
+    resource: "invoices",
+    method: "DELETE",
+    allowed: ["admin"],
+    denied: ["editor", "viewer"],
+    tenantFlaw: "F4",
+  },
+  { resource: "customers", method: "GET", allowed: everyone, denied: [] },
   {
     resource: "customers",
     method: "PATCH",
     body: { name: "changed" },
-    allowed: "editor",
+    allowed: editors,
     denied: ["viewer"],
   },
-  { resource: "customers", method: "DELETE", allowed: "admin", denied: ["editor", "viewer"] },
+  { resource: "customers", method: "DELETE", allowed: ["admin"], denied: ["editor", "viewer"] },
 ]
 
-const itemRequests = requests.map((request) => ({
-  ...request,
-  route: `${request.method} /${request.resource}/:id${request.suffix ?? ""}`,
-}))
-const roleRequests = itemRequests.flatMap((request) =>
-  request.denied.map((role) => ({ ...request, role })),
-)
-const names = Object.keys(RESOURCES) as ResourceName[]
+const collections: { resource: ResourceName; listFlaw?: string }[] = [
+  { resource: "invoices", listFlaw: "F1" },
+  { resource: "customers" },
+]
 
-describe.each(["fixed"] as const)("%s mode", (mode) => {
+function describeRoute({ method, resource, suffix = "" }: ItemRoute): string {
+  return `${method} /${resource}/:id${suffix}`
+}
+
+describe.each(["vulnerable", "fixed"] as const)("%s mode", (mode) => {
   const { login } = useApi(mode)
+  const isPlanted = (flaw: string | undefined) => mode === "vulnerable" && flaw !== undefined
 
-  test.each(itemRequests)(
-    "$route hides the other tenant",
-    async ({ resource, method, suffix = "", body, allowed }) => {
-      const owner = await login("B", "admin")
-      const item = await createItem(owner, resource, "private")
-      const path = `${RESOURCES[resource].path}/${item.id}`
+  async function attempt(route: ItemRoute, owner: "A" | "B", role: Role) {
+    const admin = await login(owner, "admin")
+    const item = await createItem(admin, route.resource, "private")
+    const path = `${RESOURCES[route.resource].path}/${item.id}`
+    const intruder = await login("A", role)
 
-      const reply = await (await login("A", allowed))(method, `${path}${suffix}`, body)
+    const reply = await intruder(route.method, `${path}${route.suffix ?? ""}`, route.body)
 
-      expect(reply.status).toBe(404)
-      expect(JSON.stringify(reply.body)).not.toContain("private")
-      expect((await owner("GET", path)).body).toEqual(item)
+    return { item, reply, after: await admin("GET", path) }
+  }
+
+  function expectAccess(route: ItemRoute, result: Awaited<ReturnType<typeof attempt>>) {
+    const { item, reply, after } = result
+    if (route.method === "DELETE") {
+      expect(reply.status).toBe(204)
+      expect(after.status).toBe(404)
+    } else {
+      expect(reply).toEqual({ status: 200, body: { ...item, ...route.body } })
+      expect(after.body).toEqual(reply.body)
+    }
+  }
+
+  function expectDenial(status: number, result: Awaited<ReturnType<typeof attempt>>) {
+    const { item, reply, after } = result
+    expect(reply.status).toBe(status)
+    expect(JSON.stringify(reply.body)).not.toContain("private")
+    expect(after).toEqual({ status: 200, body: item })
+  }
+
+  describe.each(itemRoutes.map((route) => ({ ...route, name: describeRoute(route) })))(
+    "$name",
+    (route) => {
+      const { tenantFlaw } = route
+
+      test.each(route.allowed)(
+        `${isPlanted(tenantFlaw) ? `${tenantFlaw} exposes` : "hides"} the other tenant to %s`,
+        async (role) => {
+          const result = await attempt(route, "B", role)
+
+          if (isPlanted(tenantFlaw)) {
+            expectAccess(route, result)
+          } else {
+            expectDenial(404, result)
+          }
+        },
+      )
+
+      if (route.denied.length > 0) {
+        test.each(route.denied)("refuses %s", async (role) => {
+          expectDenial(403, await attempt(route, "A", role))
+        })
+      }
     },
   )
 
-  test.each(roleRequests)(
-    "$route refuses $role",
-    async ({ resource, method, suffix = "", body, role }) => {
-      const owner = await login("A", "admin")
-      const item = await createItem(owner, resource, "protected")
-      const path = `${RESOURCES[resource].path}/${item.id}`
+  describe.each(collections)("/$resource", ({ resource, listFlaw }) => {
+    const { path, fields } = RESOURCES[resource]
 
-      const reply = await (await login("A", role))(method, `${path}${suffix}`, body)
+    test.each(everyone)(
+      `GET ${isPlanted(listFlaw) ? `${listFlaw} lists both tenants` : "lists one tenant"} to %s`,
+      async (role) => {
+        await createItem(await login("A", "admin"), resource, "own")
+        await createItem(await login("B", "admin"), resource, "private")
 
-      expect(reply.status).toBe(403)
-      expect((await owner("GET", path)).body).toEqual(item)
-    },
-  )
+        const reply = await (await login("A", role))("GET", path)
+        const tenants = new Set((reply.body as { tenant: string }[]).map(({ tenant }) => tenant))
 
-  test.each(names)("GET /%s lists only the own tenant", async (name) => {
-    const item = await createItem(await login("B", "admin"), name, "private")
-
-    const reply = await (await login("A", "viewer"))("GET", RESOURCES[name].path)
-
-    expect(reply.status).toBe(200)
-    expect(reply.body).not.toContainEqual(item)
-    expect(reply.body).toContainEqual(expect.objectContaining({ tenant: "A" }))
-  })
-
-  test.each(names)("POST /%s refuses viewer", async (name) => {
-    const { path, fields } = RESOURCES[name]
-    const viewer = await login("A", "viewer")
-
-    expect((await viewer("POST", path, fields("refused"))).status).toBe(403)
-    expect((await viewer("GET", path)).body).not.toContainEqual(
-      expect.objectContaining(fields("refused")),
+        expect(reply.status).toBe(200)
+        expect(tenants).toEqual(new Set(isPlanted(listFlaw) ? ["A", "B"] : ["A"]))
+      },
     )
+
+    test("POST refuses viewer", async () => {
+      const viewer = await login("A", "viewer")
+
+      expect((await viewer("POST", path, fields("refused"))).status).toBe(403)
+      expect((await viewer("GET", path)).body).not.toContainEqual(
+        expect.objectContaining(fields("refused")),
+      )
+    })
   })
 })
