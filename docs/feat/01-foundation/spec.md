@@ -12,7 +12,7 @@
 
 ## Acceptance criteria
 
-- [ ] A fresh clone passes `npm ci && npm run verify`
-- [ ] CI is green on the pull request
-- [ ] Adding a comment to a source file makes `verify` fail
-- [ ] `node dist/cli.js --version` prints the package version
+- [x] A fresh clone passes `npm ci && npm run verify`
+- [x] CI is green on the pull request
+- [x] Adding a comment to a source file makes `verify` fail
+- [x] `node dist/cli.js --version` prints the package version
