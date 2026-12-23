@@ -119,7 +119,7 @@ Run askada only against systems you own or are authorized to test. Tests create,
 - [ ] Claude Code skill and hook
 - [ ] `ci` and the GitHub Actions workflow
 
-The first release will support a single Node.js framework.
+The first release will support NestJS. The design, specifications and calendar are in [docs](docs/README.md).
 
 ## License
 
