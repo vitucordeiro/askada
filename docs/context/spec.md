@@ -99,12 +99,12 @@ type Setup = {
 
 ### 6.1 Order
 
-1. Log in every role of tenant A and create the records needed.
+1. Log in every role of tenant A.
 2. Run every **control** probe: an allowed role acts on a record of its own tenant.
 3. Run every **role** probe: a role that is not allowed acts on a record of its own tenant.
 4. Run every **tenant** probe, for `same_tenant` routes: an allowed role of tenant A acts on a record of tenant B.
 
-Probes that change data **must** use a new record each time. Probes run one at a time.
+Every probe creates the records it needs just before it runs, so an earlier probe cannot change its evidence. Probes run one at a time.
 
 ### 6.2 Trusting a denial
 
@@ -141,7 +141,7 @@ Every discovered route has exactly one state:
 | --- | --- |
 | `tested` | Every applicable probe ended in `PASS` or `VIOLATION` |
 | `inconclusive` | At least one probe was `INCONCLUSIVE` |
-| `not_covered` | No setup, or the route is unresolved |
+| `not_covered` | No setup, a path parameter without a value, an unsupported path, or an unresolved route |
 | `undeclared` | No rule |
 | `public` | Declared public, not tested |
 

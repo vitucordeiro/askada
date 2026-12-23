@@ -13,7 +13,7 @@ The start time is the earliest moment a task may begin. A task also needs its de
 | 13:00 | [02 Sample API](feat/02-sample-api/subtasks.md) | `feat/02-sample-api` | done |
 | 15:30 | [03 Rules and setup files](feat/03-rules-and-setup/subtasks.md) | `feat/03-rules-and-setup` | done |
 | 17:00 | [04 Route discovery](feat/04-route-discovery/subtasks.md) | `feat/04-route-discovery` | done |
-| 18:30 | [05 Test engine](feat/05-test-engine/subtasks.md) | `feat/05-test-engine` | todo |
+| 18:30 | [05 Test engine](feat/05-test-engine/subtasks.md) | `feat/05-test-engine` | done |
 
 **Checkpoint at 20:30:** the engine finds F1 to F7 in the sample API and reports nothing in its fixed version.
 
