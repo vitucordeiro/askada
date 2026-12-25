@@ -94,6 +94,8 @@ test("finds a change behind a 403 and keeps the route as tested", async () => {
       verdict: "VIOLATION",
       status: 403,
       reason: "403, but the forbidden record was deleted",
+      exposed: false,
+      effect: "deleted",
     },
     expect.objectContaining({ role: "viewer", verdict: "VIOLATION" }),
     expect.objectContaining({ kind: "tenant", verdict: "VIOLATION" }),
