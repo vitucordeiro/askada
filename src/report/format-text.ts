@@ -1,6 +1,14 @@
 import { styleText } from "node:util"
 import type { Location } from "../discovery/discover-routes.ts"
-import type { Finding, Report, ReportedRoute, Status, Summary, Warning } from "./report.ts"
+import type {
+  DiffReport,
+  Finding,
+  Report,
+  ReportedRoute,
+  Status,
+  Summary,
+  Warning,
+} from "./report.ts"
 
 export type TextOptions = { color: boolean }
 
@@ -20,16 +28,34 @@ export function usesColor(stream: { isTTY?: boolean }, env: NodeJS.ProcessEnv): 
 }
 
 export function formatText(report: Report, { color }: TextOptions): string {
-  const paint: Paint = (name, text) =>
-    color ? styleText(name, text, { validateStream: false }) : text
-  const sections = [
+  const paint = createPaint(color)
+  return joinSections([
     describeStatus(report.status, paint),
     ...(report.onlyRoute === null ? [] : [`Partial run: only ${report.onlyRoute} was selected`]),
     ...report.findings.map((finding) => describeFinding(finding, paint)),
     ...describeUntested(report.routes, paint),
     ...describeWarnings(report.warnings, paint),
     describeCoverage(report.summary),
-  ]
+  ])
+}
+
+export function formatDiffText(report: DiffReport, { color }: TextOptions): string {
+  const paint = createPaint(color)
+  const { routes, undeclared, unresolved } = report.summary
+  return joinSections([
+    describeStatus(report.status, paint),
+    ...report.findings.map((finding) => describeFinding(finding, paint)),
+    ...describeUnresolved(report.routes, paint),
+    ...describeWarnings(report.warnings, paint),
+    `${routes} routes found, ${undeclared} undeclared, ${unresolved} unresolved. Access was not tested.`,
+  ])
+}
+
+function createPaint(color: boolean): Paint {
+  return (name, text) => (color ? styleText(name, text, { validateStream: false }) : text)
+}
+
+function joinSections(sections: string[]): string {
   return `${sections.join("\n\n")}\n`
 }
 
@@ -67,6 +93,13 @@ function describeUntested(routes: ReportedRoute[], paint: Paint): string[] {
       `    ${route}   ${STATE_NAMES[state]}: ${reason}   ${describeLocation(location)}`,
   )
   return lines.length === 0 ? [] : [[`  ${paint("bold", "Not proved")}`, ...lines].join("\n")]
+}
+
+function describeUnresolved(routes: DiffReport["routes"], paint: Paint): string[] {
+  const lines = routes
+    .filter(({ state }) => state === "unresolved")
+    .map(({ route, location }) => `    ${route}   ${describeLocation(location)}`)
+  return lines.length === 0 ? [] : [[`  ${paint("bold", "Unresolved")}`, ...lines].join("\n")]
 }
 
 function describeWarnings(warnings: Warning[], paint: Paint): string[] {

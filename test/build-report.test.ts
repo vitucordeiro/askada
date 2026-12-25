@@ -69,7 +69,8 @@ test("describes an undeclared route without inventing a rule location", () => {
       roles: [],
       ruleLocation: null,
       received: "no rule",
-      guidance: expect.stringContaining("Ask a person"),
+      guidance:
+        "Ask a person who may use this route, then complete this entry under routes in askada.rules.yml: GET /export: { allow: }",
     }),
   ])
 })

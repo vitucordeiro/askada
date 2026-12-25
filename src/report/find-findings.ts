@@ -1,14 +1,13 @@
 import type { ProbeResult, RouteResult } from "../engine/run-engine.ts"
-import type { AccessCode, Finding, FindingCode } from "./report.ts"
+import type { AccessCode, Finding } from "./report.ts"
 import { createVerifyCommand, type FileOptions } from "./verify-command.ts"
 
+type NamedRoute = Pick<RouteResult, "method" | "path" | "location">
 export type FindingContext = { rulesFile: string; options: FileOptions }
 
-const GUIDANCE: Record<FindingCode, string> = {
+const GUIDANCE: Record<AccessCode, string> = {
   CROSS_TENANT_ACCESS: "Filter the lookup by the tenant of the logged-in user",
   ROLE_VIOLATION: "Check the role of the logged-in user before the action, as the rule requires",
-  UNDECLARED_ROUTE:
-    "Ask a person who may use this route, then add the approved rule to the rules file",
 }
 
 const ACCESS_CHECKS = [
@@ -27,7 +26,9 @@ export function findFindings(results: RouteResult[], context: FindingContext): F
   )
   const undeclared = results
     .filter(({ state }) => state === "undeclared")
-    .map((result) => describeUndeclared(result, context))
+    .map((result) =>
+      describeUndeclared(result, context.rulesFile, verifyRoute(result, context.options)),
+    )
   return [...access, ...undeclared]
 }
 
@@ -43,38 +44,42 @@ function describeAccess(
   const target =
     code === "ROLE_VIOLATION" ? "of the same tenant without permission" : `from tenant ${owner}`
   return {
-    ...createFinding(result, code, context),
+    code,
+    route: nameRoute(result),
     roles,
     happened: `${joinWords(roles)} from tenant A ${joinWords(actions)} a record ${target}`,
     expected: "denied",
     received: [...new Set(probes.map((probe) => describeAnswer(probe, owner)))].join("; "),
+    location: result.location,
+    ruleLocation:
+      result.rule === undefined ? null : { file: context.rulesFile, line: result.rule.line },
+    guidance: GUIDANCE[code],
+    verify: verifyRoute(result, context.options),
   }
 }
 
-function describeUndeclared(result: RouteResult, context: FindingContext): Finding {
+export function describeUndeclared(route: NamedRoute, rulesFile: string, verify: string): Finding {
+  const name = nameRoute(route)
   return {
-    ...createFinding(result, "UNDECLARED_ROUTE", context),
+    code: "UNDECLARED_ROUTE",
+    route: name,
     roles: [],
     happened: "The route exists without an access rule",
     expected: "a rule",
     received: "no rule",
+    location: route.location,
+    ruleLocation: null,
+    guidance: `Ask a person who may use this route, then complete this entry under routes in ${rulesFile}: ${name}: { allow: }`,
+    verify,
   }
 }
 
-function createFinding(
-  { method, path, location, rule }: RouteResult,
-  code: FindingCode,
-  { rulesFile, options }: FindingContext,
-) {
-  const route = `${method} ${path}`
-  return {
-    code,
-    route,
-    location,
-    ruleLocation: rule === undefined ? null : { file: rulesFile, line: rule.line },
-    guidance: GUIDANCE[code],
-    verify: createVerifyCommand(route, options),
-  }
+function verifyRoute(route: NamedRoute, options: FileOptions): string {
+  return createVerifyCommand("test", { ...options, route: nameRoute(route) })
+}
+
+function nameRoute({ method, path }: NamedRoute): string {
+  return `${method} ${path}`
 }
 
 function readActions(probe: ProbeResult): string[] {

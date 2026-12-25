@@ -1,5 +1,5 @@
-import type { Report } from "./report.ts"
+import type { DiffReport, Report } from "./report.ts"
 
-export function formatJson(report: Report): string {
+export function formatJson(report: Report | DiffReport): string {
   return `${JSON.stringify(report, null, 2)}\n`
 }
