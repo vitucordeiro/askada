@@ -1,6 +1,6 @@
 {
   "name": "askada",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Access control tests for multi-tenant APIs",
   "license": "MIT",
   "repository": {
