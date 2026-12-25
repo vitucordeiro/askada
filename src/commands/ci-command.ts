@@ -6,16 +6,15 @@ import { compareRules } from "../ci/compare-rules.ts"
 import { type ChangedRules, formatSummary } from "../ci/format-summary.ts"
 import { findExitCode } from "../report/build-report.ts"
 import { describeCoverage, describeStatus } from "../report/format-text.ts"
-import type { FileOptions } from "../report/verify-command.ts"
 import { reserveStdout } from "../reserve-stdout.ts"
 import type { Rules } from "../rules/load-rules.ts"
-import { addProjectOptions, addSetupOptions, DEFAULT_FILES, readProject } from "./project-files.ts"
-import { testAccess } from "./test-access.ts"
+import { addProjectOptions, DEFAULT_FILES, readProject } from "./project-files.ts"
+import { type AccessOptions, addAccessOptions, testAccess } from "./test-access.ts"
 
-type CiOptions = FileOptions & { base?: string; mode: Mode; strict?: boolean }
+type CiOptions = AccessOptions & { base?: string; mode: Mode; strict?: boolean }
 
 export function addCiCommand(program: Command): void {
-  addSetupOptions(
+  addAccessOptions(
     addProjectOptions(program.command("ci").description("Test access on a pull request")),
   )
     .option("--base <ref>", "list the rules that differ from this branch or commit")
@@ -28,14 +27,17 @@ export function addCiCommand(program: Command): void {
     .action(runCiCommand)
 }
 
-async function runCiCommand({ base, mode, strict = false, ...files }: CiOptions): Promise<void> {
+async function runCiCommand(
+  { base, mode, strict = false, ...options }: CiOptions,
+  command: Command,
+): Promise<void> {
   const print = reserveStdout()
-  const project = readProject(files)
+  const project = readProject(options)
   const changedRules =
     base === undefined
       ? undefined
-      : findChangedRules(base, files.rules ?? DEFAULT_FILES.rules, project.rules)
-  const report = await testAccess({ project, options: files })
+      : findChangedRules(base, options.rules ?? DEFAULT_FILES.rules, project.rules)
+  const report = await testAccess(project, options, command)
   const summary = formatSummary({ report, mode, changedRules })
   const { GITHUB_ACTIONS, GITHUB_STEP_SUMMARY, GITHUB_WORKSPACE } = process.env
 

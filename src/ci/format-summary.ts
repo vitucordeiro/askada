@@ -18,11 +18,12 @@ const BASE_NOTES: Record<BaseRules["state"], string[]> = {
 }
 
 export function formatSummary({ report, mode, changedRules }: SummaryInput): string {
-  const { status, summary, findings, routes, warnings } = report
+  const { status, onlyRoute, summary, findings, routes, warnings } = report
   const failing = status === "fix_code" || status === "needs_human"
   return `${[
     "## askada",
     `${describeStatus(status)} ${describeCoverage(summary)}.`,
+    ...(onlyRoute === null ? [] : [`Partial run: only ${escapeMarkdown(onlyRoute)} was selected.`]),
     ...(failing && mode === "warn"
       ? ["This check does not block, because the mode is `warn`."]
       : []),

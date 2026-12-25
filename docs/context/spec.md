@@ -20,7 +20,7 @@ Implements [rfc.md](rfc.md). The words **must**, **should** and **may** are used
 | `askada add github` | No | Create the GitHub Actions workflow |
 | `askada hook claude-stop` | No | Internal entry point for the Claude Code hook |
 
-`diff`, `test` and `ci` accept `--rules <path>` and `--source <dir>`. `test` and `ci` also accept `--setup <path>`, `--route "<METHOD> <path>"`, `--strict` and `--allow-host <host>`. `diff` and `test` accept `--json`.
+`diff`, `test` and `ci` accept `--rules <path>` and `--source <dir>`. `test` and `ci` also accept `--setup <path>`, `--route "<METHOD> <path>"`, `--strict` and `--allow-host <host>`. `diff` and `test` accept `--json`. `ci` also accepts `--base <ref>` and `--mode warn|block`.
 
 ## 3. Rules file
 
@@ -203,9 +203,11 @@ Reports **must not** contain credentials, request headers or response bodies.
 | `1` | `fix_code` or `needs_human`, or `incomplete` with `--strict` |
 | `2` | Invalid usage or configuration, or the API is unreachable |
 
+In `warn` mode, `askada ci` returns `0` for every completed report. The hook has [its own exit codes](../feat/08-init-and-agent/spec.md#hook).
+
 ## 10. Quality
 
 - Everything in the repository is in English, except quoted third-party text.
 - Source code, tests and generated files contain no comments. Names and documents carry the explanation. License texts and required directives, such as a shebang, are allowed.
 - Every behavior in this document has an automated test.
-- No network access except to the configured API. No telemetry.
+- No network access except to the configured API, and through the package manager that `init` runs after confirmation. No telemetry.

@@ -18,16 +18,6 @@ export function addProjectOptions(command: Command): Command {
     .option("--source <dir>", `source directory (default: ${DEFAULT_FILES.source})`)
 }
 
-export function addSetupOptions(command: Command): Command {
-  return command
-    .option("--setup <path>", `setup file (default: ${DEFAULT_FILES.setup.join(" or ")})`)
-    .option("--allow-host <host>", "allow a host that is not this machine", collect)
-}
-
-function collect(value: string, previous: string[] = []): string[] {
-  return [...previous, value]
-}
-
 export function findSetupFile(): string {
   const [preferred = "", ...others] = DEFAULT_FILES.setup
   return existsSync(preferred) ? preferred : (others.find((file) => existsSync(file)) ?? preferred)
