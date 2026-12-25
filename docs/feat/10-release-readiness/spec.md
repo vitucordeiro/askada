@@ -10,9 +10,9 @@
 
 ## Acceptance criteria
 
-- [ ] 8 of 8 planted flaws found, with no false alarm in either mode
-- [ ] The packed file contains no tests, examples or documentation folders
-- [ ] Every command in the README was executed and behaves as described
-- [ ] `npm audit` has no high or critical problem in runtime dependencies, or each one is explained in the pull request
-- [ ] A final report lists what works, what does not, and what the owner must decide
-- [ ] Nothing was published to npm and no release was created
+- [x] 8 of 8 planted flaws found, with no false alarm in either mode
+- [x] The packed file contains no tests, examples or documentation folders
+- [x] Every command in the README was executed and behaves as described
+- [x] `npm audit` has no high or critical problem in runtime dependencies, or each one is explained in the pull request
+- [x] A final report lists what works, what does not, and what the owner must decide
+- [x] Nothing was published to npm and no release was created

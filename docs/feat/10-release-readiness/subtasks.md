@@ -3,11 +3,11 @@
 Branch: `feat/10-release-readiness`
 Depends on: 09
 
-- [ ] Add the benchmark and run it in CI: `test: measure findings against answer key`
-- [ ] Add the package smoke test: `test: install packed tool in empty project`
-- [ ] Update the README: `docs: describe the first working version`
-- [ ] Prepare the version and changelog: `chore: prepare version 0.1.0`
-- [ ] Update the calendar: `docs(10): mark task as done`
+- [x] Add the benchmark and run it in CI: `test: measure findings against answer key`
+- [x] Add the package smoke test: `test: install packed tool in empty project`
+- [x] Update the README: `docs: describe the first working version`
+- [x] Prepare the version and changelog: `chore: prepare version 0.1.0`
+- [x] Update the calendar: `docs(10): mark task as done`
 
 ## Left to the owner
 

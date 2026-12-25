@@ -79,6 +79,13 @@ describe("askada ci with the sample api", { timeout: 30_000 }, () => {
     expect(status).toBe(2)
   })
 
+  test("--route limits the run and the summary says so", async () => {
+    const { stdout } = await askadaCi("vulnerable", ["--route", "GET /invoices/:id"])
+
+    expect(stdout).toContain("1 of 1 routes tested")
+    expect(stdout).toContain("Partial run: only GET /invoices/:id was selected.")
+  })
+
   test("an unreachable api exits with 2 in warn mode", async () => {
     const { stdout, status } = await askadaCi("fixed", [], { PORT: "1" })
 

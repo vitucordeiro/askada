@@ -26,6 +26,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
+      - run: npm run test:package
 
   sample:
     name: Sample API
@@ -41,6 +42,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - run: npm run benchmark
       - name: Start the sample API
         run: npm start --workspace nest-invoices > "$RUNNER_TEMP/api.log" 2>&1 &
         env:

@@ -5,7 +5,7 @@
 - Options: `--base <ref>` and `--mode warn|block`. The default mode is `warn`.
 - In `warn` mode, findings exit with `0`. Configuration errors and an unreachable API still exit with `2`.
 - In `block` mode, the exit codes are those of `test`, and `--strict` also fails when a route was not proved.
-- Accepts `--rules`, `--source`, `--setup` and `--allow-host`, like `test`.
+- Accepts `--rules`, `--source`, `--setup`, `--route` and `--allow-host`, like `test`.
 - Writes one annotation per finding with the file and line, `warning` or `error` according to the mode.
 - Writes the coverage, the findings and the changed rules to `GITHUB_STEP_SUMMARY`. Outside GitHub, it prints them.
 - With `--base`, lists rules that were added, removed or changed, showing the earlier and the new roles and scope. The base file is read with `git show`, without a shell. A base without a rules file means that every rule is new. An unknown reference is a configuration error.

@@ -1,6 +1,6 @@
 {
   "name": "askada",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Access control tests for multi-tenant APIs",
   "license": "MIT",
   "repository": {
@@ -32,6 +32,8 @@
     "build": "rm -rf dist && tsc --project tsconfig.build.json && npm run build --workspaces",
     "lint": "biome check --error-on-warnings",
     "test": "vitest run",
+    "test:package": "node test/package/check-package.ts",
+    "benchmark": "node test/benchmark/run-benchmark.ts",
     "verify": "npm run lint && npm run typecheck && npm run build && npm test"
   },
   "devDependencies": {
