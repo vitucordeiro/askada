@@ -24,7 +24,7 @@ The start time is the earliest moment a task may begin. A task also needs its de
 | 10:00 | [06 Test command](feat/06-test-command/subtasks.md) | `feat/06-test-command` | done |
 | 11:30 | [07 Diff command](feat/07-diff-command/subtasks.md) | `feat/07-diff-command` | done |
 | 14:00 | [08 Init and agent integration](feat/08-init-and-agent/subtasks.md) | `feat/08-init-and-agent` | done |
-| 15:30 | [09 GitHub Actions](feat/09-github-actions/subtasks.md) | `feat/09-github-actions` | todo |
+| 15:30 | [09 GitHub Actions](feat/09-github-actions/subtasks.md) | `feat/09-github-actions` | done |
 | 17:00 | [10 Release readiness](feat/10-release-readiness/subtasks.md) | `feat/10-release-readiness` | todo |
 
 **Checkpoint at 18:30:** the benchmark passes and the final report is delivered. Publishing remains a decision of the owner.

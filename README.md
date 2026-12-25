@@ -117,7 +117,7 @@ Run askada only against systems you own or are authorized to test. Tests create,
 - [x] `init` with rules and setup files
 - [x] `diff` for undeclared routes
 - [x] Claude Code skill and hook
-- [ ] `ci` and the GitHub Actions workflow
+- [x] `ci` and the GitHub Actions workflow
 
 The first release will support NestJS. The design, specifications and calendar are in [docs](docs/README.md).
 
