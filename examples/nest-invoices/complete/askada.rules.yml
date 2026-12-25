@@ -1,0 +1,36 @@
+roles: [admin, editor, viewer]
+
+routes:
+  GET /health:
+    allow: public
+  POST /auth/login:
+    allow: public
+
+  GET /invoices:
+    allow: [admin, editor, viewer]
+  GET /invoices/:id:
+    allow: [admin, editor, viewer]
+  GET /invoices/:id/summary:
+    allow: [admin, editor, viewer]
+  POST /invoices:
+    allow: [admin, editor]
+  PATCH /invoices/:id:
+    allow: [admin, editor]
+  POST /invoices/:id/pay:
+    allow: [admin]
+  DELETE /invoices/:id:
+    allow: [admin]
+
+  GET /customers:
+    allow: [admin, editor, viewer]
+  GET /customers/:id:
+    allow: [admin, editor, viewer]
+  POST /customers:
+    allow: [admin, editor]
+  PATCH /customers/:id:
+    allow: [admin, editor]
+  DELETE /customers/:id:
+    allow: [admin]
+
+  GET /reports/export:
+    allow: [admin, editor, viewer]

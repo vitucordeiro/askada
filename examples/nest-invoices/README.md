@@ -35,4 +35,6 @@ Send the returned token in the `Authorization: Bearer <token>` header. Tokens an
 
 [answer-key.json](answer-key.json) lists the 8 flaws. F1 to F7 exist only in `vulnerable` mode. F8 is a route without a rule, so it depends on the rules file and not on the mode.
 
+[complete](complete) has the rules and the setup with F8 resolved. CI uses it to check that `fixed` mode has no findings. The measurement against the answer key uses the original files.
+
 The routes and the expected access are in the [specification](../../docs/feat/02-sample-api/spec.md).

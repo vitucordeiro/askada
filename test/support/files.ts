@@ -22,7 +22,7 @@ export function createFolder(files: Record<string, string>): string {
 }
 
 export function readFolder(root: string): Record<string, string> {
-  const files = globSync("{*,.claude/**/*}", { cwd: root })
+  const files = globSync("{*,.claude/**/*,.github/**/*}", { cwd: root })
     .filter((name) => statSync(join(root, name)).isFile())
     .sort()
   return Object.fromEntries(files.map((name) => [name, readFileSync(join(root, name), "utf8")]))

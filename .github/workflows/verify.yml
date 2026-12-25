@@ -27,12 +27,46 @@ jobs:
       - run: npm ci
       - run: npm run verify
 
+  sample:
+    name: Sample API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Start the sample API
+        run: npm start --workspace nest-invoices > "$RUNNER_TEMP/api.log" 2>&1 &
+        env:
+          SAMPLE_MODE: fixed
+      - name: Wait for the sample API
+        timeout-minutes: 1
+        run: until curl --silent --fail --output /dev/null http://127.0.0.1:3000/health; do sleep 1; done
+      - name: Check access
+        working-directory: examples/nest-invoices
+        run: >-
+          node ../../dist/cli.js ci --mode block --strict
+          --rules complete/askada.rules.yml --setup complete/askada.setup.ts
+          ${BASE_BRANCH:+--base "origin/$BASE_BRANCH"}
+        env:
+          BASE_BRANCH: ${{ github.base_ref }}
+      - name: Show the API output
+        if: failure()
+        run: cat "$RUNNER_TEMP/api.log"
+
   verify:
     name: verify
     if: always()
-    needs: test
+    needs: [test, sample]
     runs-on: ubuntu-latest
     steps:
-      - run: test "$RESULT" = success
+      - run: test "$TEST $SAMPLE" = "success success"
         env:
-          RESULT: ${{ needs.test.result }}
+          TEST: ${{ needs.test.result }}
+          SAMPLE: ${{ needs.sample.result }}

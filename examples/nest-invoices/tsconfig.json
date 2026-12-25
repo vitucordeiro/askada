@@ -6,5 +6,5 @@
       "askada": ["../../src/index.ts"]
     }
   },
-  "include": ["src", "test", "answer-key.json", "askada.setup.ts"]
+  "include": ["src", "test", "answer-key.json", "askada.setup.ts", "complete"]
 }

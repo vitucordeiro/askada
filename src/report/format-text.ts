@@ -15,7 +15,7 @@ export type TextOptions = { color: boolean }
 type Color = "red" | "green" | "yellow" | "bold"
 type Paint = (color: Color, text: string) => string
 
-const STATE_NAMES: Record<ReportedRoute["state"], string> = {
+export const STATE_NAMES: Record<ReportedRoute["state"], string> = {
   tested: "tested",
   inconclusive: "inconclusive",
   not_covered: "not covered",
@@ -59,7 +59,7 @@ function joinSections(sections: string[]): string {
   return `${sections.join("\n\n")}\n`
 }
 
-function describeStatus(status: Status, paint: Paint): string {
+export function describeStatus(status: Status, paint: Paint = createPaint(false)): string {
   if (status === "fix_code" || status === "needs_human") {
     return paint("red", "✗ Ada says no.")
   }
@@ -109,7 +109,7 @@ function describeWarnings(warnings: Warning[], paint: Paint): string[] {
   return lines.length === 0 ? [] : [[`  ${paint("bold", "Warnings")}`, ...lines].join("\n")]
 }
 
-function describeCoverage(summary: Summary): string {
+export function describeCoverage(summary: Summary): string {
   const others = [
     [summary.inconclusive, "inconclusive"],
     [summary.notCovered, "not covered"],
