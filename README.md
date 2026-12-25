@@ -114,9 +114,9 @@ Run askada only against systems you own or are authorized to test. Tests create,
 
 - [x] [Sample API](examples/nest-invoices/README.md) with planted access control flaws
 - [x] `test` for cross-tenant and role violations
-- [ ] `init` with rules and setup files
+- [x] `init` with rules and setup files
 - [x] `diff` for undeclared routes
-- [ ] Claude Code skill and hook
+- [x] Claude Code skill and hook
 - [ ] `ci` and the GitHub Actions workflow
 
 The first release will support NestJS. The design, specifications and calendar are in [docs](docs/README.md).

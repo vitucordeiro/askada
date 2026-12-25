@@ -1,4 +1,12 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import {
+  globSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { onTestFinished } from "vitest"
@@ -11,4 +19,11 @@ export function createFolder(files: Record<string, string>): string {
     writeFileSync(join(root, name), content)
   }
   return root
+}
+
+export function readFolder(root: string): Record<string, string> {
+  const files = globSync("{*,.claude/**/*}", { cwd: root })
+    .filter((name) => statSync(join(root, name)).isFile())
+    .sort()
+  return Object.fromEntries(files.map((name) => [name, readFileSync(join(root, name), "utf8")]))
 }

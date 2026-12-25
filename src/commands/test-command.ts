@@ -9,13 +9,13 @@ import type { FileOptions } from "../report/verify-command.ts"
 import { reserveStdout } from "../reserve-stdout.ts"
 import { parseRoute, ROUTE_FORMAT, type Route } from "../route.ts"
 import { loadSetup } from "../setup/load-setup.ts"
-import { addProjectOptions, DEFAULT_FILES, readProject } from "./project-files.ts"
+import { addProjectOptions, DEFAULT_FILES, findSetupFile, readProject } from "./project-files.ts"
 
 type TestOptions = FileOptions & { route?: Route; strict?: boolean; json?: boolean }
 
 export function addTestCommand(program: Command): void {
   addProjectOptions(program.command("test").description("Test access with the API running"))
-    .option("--setup <path>", `setup file (default: ${DEFAULT_FILES.setup})`)
+    .option("--setup <path>", `setup file (default: ${DEFAULT_FILES.setup.join(" or ")})`)
     .option("--route <route>", 'test one route, such as "GET /invoices/:id"', readRoute)
     .option("--allow-host <host>", "allow a host that is not this machine", collect)
     .option("--strict", "fail when a route was not proved")
@@ -39,7 +39,7 @@ async function testAccess(options: TestOptions, command: Command): Promise<Repor
   if (selected === undefined) {
     command.error(`error: unknown route '${route?.method} ${route?.path}', no controller has it`)
   }
-  const setup = await loadSetup(files.setup ?? DEFAULT_FILES.setup, {
+  const setup = await loadSetup(files.setup ?? findSetupFile(), {
     allowedHosts: files.allowHost ?? [],
   })
   const results = await runEngine({ rules, setup, discovery: selected })

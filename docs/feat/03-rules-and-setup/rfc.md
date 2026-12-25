@@ -16,7 +16,7 @@ Users write two files by hand or with an agent. A silent mistake there, such as 
 
 Native support accepts only erasable TypeScript: no enums, decorators or path aliases in the setup file. The setup file therefore talks to the API over HTTP instead of importing application code. The error for unsupported syntax must explain this.
 
-Node.js follows the `type` field of the nearest `package.json`. In a package that declares `"type": "commonjs"`, the setup file must be named `askada.setup.mts` and passed with `--setup`. The error explains this too.
+Node.js follows the `type` field of the nearest `package.json`. In a package that declares `"type": "commonjs"`, the setup file must be named `askada.setup.mts`. `askada test` looks for both names. The error explains this too.
 
 ## Rejected
 
