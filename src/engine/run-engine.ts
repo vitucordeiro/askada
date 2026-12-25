@@ -11,12 +11,18 @@ import type { Actor, Credentials, Setup } from "../setup/setup.ts"
 import { type Judgement, judge } from "./judge.ts"
 import { isTestable, matchRoute, type SkippedState } from "./match-route.ts"
 import { planProbes } from "./plan-probes.ts"
-import type { Observations, Probe, ProbeKind } from "./probe.ts"
+import type { Effect, Observations, Probe, ProbeKind } from "./probe.ts"
 import { attempt, ProbeProblem } from "./probe-problem.ts"
 import { runProbe } from "./run-probe.ts"
 
 export type CoverageState = SkippedState | "tested" | "inconclusive"
-export type ProbeResult = Judgement & { kind: ProbeKind; role: string; status?: number }
+export type ProbeResult = Judgement & {
+  kind: ProbeKind
+  role: string
+  status?: number
+  exposed: boolean
+  effect: Effect
+}
 export type RouteResult = {
   method: Method
   path: string
@@ -139,9 +145,16 @@ async function observe(
 function describeResult(
   { kind, actor }: Probe,
   judgement: Judgement,
-  { status }: Observations,
+  { status, markers, effect }: Observations,
 ): ProbeResult {
-  return { kind, role: actor.role, ...judgement, ...(status === undefined ? {} : { status }) }
+  return {
+    kind,
+    role: actor.role,
+    ...judgement,
+    ...(status === undefined ? {} : { status }),
+    exposed: markers.forbidden,
+    effect,
+  }
 }
 
 function reportRoute(
