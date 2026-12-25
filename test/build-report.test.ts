@@ -94,7 +94,7 @@ test("joins the roles of one code and separates the codes", () => {
     {
       code: "ROLE_VIOLATION",
       roles: ["viewer"],
-      happened: "viewer from tenant A deleted a record from tenant A without permission",
+      happened: "viewer from tenant A deleted a record of the same tenant without permission",
       received: "403, record deleted",
     },
   ])

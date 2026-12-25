@@ -40,11 +40,12 @@ function describeAccess(
 ): Finding {
   const roles = probes.map(({ role }) => role)
   const actions = [...new Set(probes.flatMap(readActions))]
-  const permission = code === "ROLE_VIOLATION" ? " without permission" : ""
+  const target =
+    code === "ROLE_VIOLATION" ? "of the same tenant without permission" : `from tenant ${owner}`
   return {
     ...createFinding(result, code, context),
     roles,
-    happened: `${joinWords(roles)} from tenant A ${joinWords(actions)} a record from tenant ${owner}${permission}`,
+    happened: `${joinWords(roles)} from tenant A ${joinWords(actions)} a record ${target}`,
     expected: "denied",
     received: [...new Set(probes.map((probe) => describeAnswer(probe, owner)))].join("; "),
   }

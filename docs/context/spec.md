@@ -169,6 +169,7 @@ The JSON report is the only content of standard output:
 {
   "schemaVersion": 1,
   "status": "fix_code",
+  "onlyRoute": null,
   "summary": {
     "routes": 24,
     "tested": 18,

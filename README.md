@@ -68,7 +68,7 @@ npx askada test
   CROSS_TENANT_ACCESS   GET /invoices/:id
 
   What happened
-    viewer from tenant A read an invoice from tenant B
+    viewer from tenant A read a record from tenant B
     Expected: denied    Received: 200 with tenant B data
 
   Where
@@ -113,7 +113,7 @@ Run askada only against systems you own or are authorized to test. Tests create,
 ## Roadmap
 
 - [x] [Sample API](examples/nest-invoices/README.md) with planted access control flaws
-- [ ] `test` for cross-tenant and role violations
+- [x] `test` for cross-tenant and role violations
 - [ ] `init` with rules and setup files
 - [ ] `diff` for undeclared routes
 - [ ] Claude Code skill and hook

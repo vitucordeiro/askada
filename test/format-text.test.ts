@@ -1,6 +1,6 @@
 import { stripVTControlCharacters } from "node:util"
 import { expect, test } from "vitest"
-import { formatText } from "../src/report/format-text.ts"
+import { formatText, usesColor } from "../src/report/format-text.ts"
 import { createRules } from "./support/engine.ts"
 import { createProbe, createReport, createResult, createUndeclared } from "./support/report.ts"
 
@@ -79,6 +79,20 @@ test("colors change only the appearance", () => {
 
   expect(colored).toContain("\u001b[31m")
   expect(stripVTControlCharacters(colored)).toBe(formatText(report, plain))
+})
+
+test.each([
+  { name: "a terminal", stream: { isTTY: true }, env: {}, color: true },
+  {
+    name: "a terminal with NO_COLOR",
+    stream: { isTTY: true },
+    env: { NO_COLOR: "1" },
+    color: false,
+  },
+  { name: "a pipe", stream: {}, env: {}, color: false },
+  { name: "a pipe with FORCE_COLOR", stream: {}, env: { FORCE_COLOR: "1" }, color: false },
+])("$name uses color: $color", ({ stream, env, color }) => {
+  expect(usesColor(stream, env)).toBe(color)
 })
 
 test("no report says that the api is secure", () => {

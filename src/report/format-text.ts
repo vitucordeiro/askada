@@ -15,6 +15,10 @@ const STATE_NAMES: Record<ReportedRoute["state"], string> = {
   public: "public",
 }
 
+export function usesColor(stream: { isTTY?: boolean }, env: NodeJS.ProcessEnv): boolean {
+  return stream.isTTY === true && !env.NO_COLOR
+}
+
 export function formatText(report: Report, { color }: TextOptions): string {
   const paint: Paint = (name, text) =>
     color ? styleText(name, text, { validateStream: false }) : text
