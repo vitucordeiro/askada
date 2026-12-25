@@ -1,10 +1,8 @@
-import { readFileSync } from "node:fs"
-import { fileURLToPath, pathToFileURL } from "node:url"
+import { fileURLToPath } from "node:url"
 import type { INestApplication } from "@nestjs/common"
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
 import type { Finding, Report } from "../../../src/report/report.ts"
 import { runAskada } from "../../../test/support/askada.ts"
-import { createFolder } from "../../../test/support/files.ts"
 import answerKey from "../answer-key.json" with { type: "json" }
 import type { SampleMode } from "../src/mode.ts"
 import { startServer } from "../src/server.ts"
@@ -79,16 +77,7 @@ describe("the fixed sample api", { timeout: 30_000 }, () => {
   })
 
   test("exits with 0 when every route has a rule and a setup", async () => {
-    const rules = readFileSync(`${cwd}/askada.rules.yml`, "utf8")
-    const setup = pathToFileURL(`${cwd}/askada.setup.ts`).href
-    const folder = createFolder({
-      "rules.yml": `${rules}\n  GET /reports/export:\n    allow: [admin, editor, viewer]\n`,
-      "setup.mjs": `import setup from ${JSON.stringify(setup)}
-const routes = { ...setup.routes, "GET /reports/export": { resource: "customers" } }
-export default { ...setup, routes }
-`,
-    })
-    const files = ["--rules", `${folder}/rules.yml`, "--setup", `${folder}/setup.mjs`]
+    const files = ["--rules", "complete/askada.rules.yml", "--setup", "complete/askada.setup.ts"]
     const { stdout, status } = await askadaTest("--strict", ...files)
 
     expect(stdout).toContain("✓ Ada found no violations.")

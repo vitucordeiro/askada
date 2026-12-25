@@ -1,4 +1,5 @@
 import { Command } from "commander"
+import { addCiCommand } from "./commands/ci-command.ts"
 import { addDiffCommand } from "./commands/diff-command.ts"
 import { addHookCommand } from "./commands/hook-command.ts"
 import { addInitCommand } from "./commands/init-command.ts"
@@ -12,6 +13,7 @@ export function createProgram(): Command {
     .exitOverride()
   addTestCommand(program)
   addDiffCommand(program)
+  addCiCommand(program)
   addInitCommand(program)
   addHookCommand(program)
   return program
