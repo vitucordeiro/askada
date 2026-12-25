@@ -40,6 +40,17 @@ export type Summary = {
   public: number
 }
 
+export type DiffState = "declared" | "undeclared" | "unresolved"
+
+export type DiffReport = {
+  schemaVersion: 1
+  status: Exclude<Status, "fix_code">
+  summary: { routes: number; undeclared: number; unresolved: number }
+  findings: Finding[]
+  routes: { route: string; state: DiffState; location: Location }[]
+  warnings: Warning[]
+}
+
 export type Report = {
   schemaVersion: 1
   status: Status

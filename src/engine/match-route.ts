@@ -1,3 +1,4 @@
+import { findRule } from "../compare-routes.ts"
 import type { DiscoveredRoute } from "../discovery/discover-routes.ts"
 import { parseRoute } from "../route.ts"
 import type { Rule, Rules } from "../rules/load-rules.ts"
@@ -13,7 +14,7 @@ export function matchRoute(
   rules: Rules,
   setup: Setup,
 ): TestableRoute | SkippedRoute {
-  const rule = rules.routes.find(({ key }) => key === route.key)
+  const rule = findRule(rules, route)
   if (rule === undefined) {
     return { state: "undeclared", reason: "the rules file has no rule for this route" }
   }

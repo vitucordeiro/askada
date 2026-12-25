@@ -1,9 +1,10 @@
+import { compareRoutes } from "../compare-routes.ts"
 import type { Discovery } from "../discovery/discover-routes.ts"
 import type { RouteResult } from "../engine/run-engine.ts"
 import type { Rules } from "../rules/load-rules.ts"
 import { cleanValues } from "./clean-text.ts"
 import { findFindings } from "./find-findings.ts"
-import type { Finding, Report, ReportedRoute, Status, Summary, Warning } from "./report.ts"
+import type { Finding, Report, ReportedRoute, Status, Summary } from "./report.ts"
 import type { FileOptions } from "./verify-command.ts"
 
 export type ReportInput = {
@@ -16,7 +17,7 @@ export type ReportInput = {
 }
 
 export function buildReport(input: ReportInput): Report {
-  const { results, rulesFile, options = {}, onlyRoute = null } = input
+  const { results, rules, rulesFile, discovery, options = {}, onlyRoute = null } = input
   const findings = findFindings(results, { rulesFile, options })
   const summary = summarize(results)
   return cleanValues<Report>({
@@ -26,7 +27,7 @@ export function buildReport(input: ReportInput): Report {
     summary,
     findings,
     routes: results.map(describeRoute),
-    warnings: findWarnings(input),
+    warnings: compareRoutes(rules, rulesFile, discovery).warnings,
   })
 }
 
@@ -59,16 +60,4 @@ function summarize(results: RouteResult[]): Summary {
 
 function describeRoute({ method, path, state, reason, location }: RouteResult): ReportedRoute {
   return { route: `${method} ${path}`, state, reason: reason ?? null, location }
-}
-
-function findWarnings({ rules, rulesFile, discovery }: ReportInput): Warning[] {
-  const discovered = new Set(discovery.routes.map(({ key }) => key))
-  const stale = rules.routes
-    .filter(({ key }) => !discovered.has(key))
-    .map(({ method, path, line }) => ({
-      code: "STALE_RULE" as const,
-      message: `no route was found for the rule ${method} ${path}`,
-      location: { file: rulesFile, line },
-    }))
-  return [...stale, ...discovery.warnings]
 }
