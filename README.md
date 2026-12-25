@@ -115,7 +115,7 @@ Run askada only against systems you own or are authorized to test. Tests create,
 - [x] [Sample API](examples/nest-invoices/README.md) with planted access control flaws
 - [x] `test` for cross-tenant and role violations
 - [ ] `init` with rules and setup files
-- [ ] `diff` for undeclared routes
+- [x] `diff` for undeclared routes
 - [ ] Claude Code skill and hook
 - [ ] `ci` and the GitHub Actions workflow
 
