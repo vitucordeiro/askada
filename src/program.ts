@@ -1,4 +1,5 @@
 import { Command } from "commander"
+import { addDiffCommand } from "./commands/diff-command.ts"
 import { addTestCommand } from "./commands/test-command.ts"
 import { version } from "./version.ts"
 
@@ -8,5 +9,6 @@ export function createProgram(): Command {
     .version(version)
     .exitOverride()
   addTestCommand(program)
+  addDiffCommand(program)
   return program
 }
