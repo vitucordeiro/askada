@@ -5,7 +5,7 @@
 Access control tests for multi-tenant APIs. You declare who may do what, Ada calls your API as each role and tenant, and tells you when the answer is wrong.
 
 > [!NOTE]
-> Version 0.1.0 works with NestJS and is not published to npm yet. [Install it from this repository](#install).
+> Version 0.1.0 is the first release and supports only NestJS. See [what it does not do](#what-it-does-not-do).
 
 ## Why
 
@@ -36,20 +36,10 @@ flowchart LR
 
 ## Install
 
-You need Node.js 22.18 or later, on macOS or Linux. Create the package:
+You need Node.js 22.18 or later, on macOS or Linux. In your NestJS project:
 
 ```bash
-git clone https://github.com/vitucordeiro/askada.git
-cd askada
-npm ci
-npm run build
-npm pack
-```
-
-Then install the file in your NestJS project:
-
-```bash
-npm install --save-dev /path/to/askada-0.1.0.tgz
+npm install --save-dev askada
 ```
 
 ## Use
@@ -142,7 +132,7 @@ The agent may propose a rule, but a person approves it in the pull request. An a
 npx askada add github --start "npm start"
 ```
 
-The workflow starts your API and runs `askada ci`. It needs askada in `package.json`, installed from a place that GitHub can reach, so it depends on the npm release.
+The workflow starts your API and runs `askada ci`. It needs askada in the `devDependencies` of your `package.json`.
 
 At first it only warns. To block a merge, change `warn` to `block`, make the check required, and add code owners for the askada files. The summary lists every rule that changed, with the earlier and the new access.
 

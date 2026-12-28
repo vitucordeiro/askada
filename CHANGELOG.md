@@ -2,7 +2,7 @@
 
 ## 0.1.0
 
-First working version, for NestJS. Not published to npm yet.
+First working version, for NestJS.
 
 - `askada init` creates the rules file, the setup file, the Claude Code skill and the hook
 - `askada diff` lists routes without a rule
